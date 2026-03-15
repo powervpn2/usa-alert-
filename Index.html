@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>House</title>
+
+<style>
+body{
+    font-family: Arial;
+    background:#f2f2f2;
+    margin:0;
+    text-align:center;
+}
+
+.header-logo{
+    margin-top:30px;
+}
+
+.header-logo img{
+    max-width:200px;
+}
+
+.section{
+    width:600px;
+    margin:40px auto;
+    background:white;
+    padding:25px;
+    border-radius:10px;
+    box-shadow:0 5px 10px rgba(0,0,0,0.1);
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+td{
+    border:1px solid #ccc;
+    padding:10px;
+}
+
+button{
+    background:green;
+    color:white;
+    padding:10px 25px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    margin-top:20px;
+}
+
+button:hover{
+    background:darkgreen;
+}
+
+input{
+    width:90%;
+    padding:10px;
+    margin:8px 0;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+.resume{
+    background:#f8f8f8;
+    padding:15px;
+    border-radius:8px;
+    margin-bottom:20px;
+    text-align:left;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header-logo">
+<img src="logo.png">
+</div>
+
+<h1>Bienvenue</h1>
+<h3>Nos Produits</h3>
+
+<!-- PAGE 1 -->
+
+<div id="page1" class="section">
+
+<h3>Produits</h3>
+
+<table>
+
+<tr>
+<td>1 Carte - 450€</td>
+<td><input type="checkbox" class="produit" data-prix="450"></td>
+</tr>
+
+<tr>
+<td>2 Cartes - 800€</td>
+<td><input type="checkbox" class="produit" data-prix="800"></td>
+</tr>
+
+<tr>
+<td>5 Cartes - 1700€</td>
+<td><input type="checkbox" class="produit" data-prix="1700"></td>
+</tr>
+
+<tr>
+<td>7 Cartes - 2100€</td>
+<td><input type="checkbox" class="produit" data-prix="2100"></td>
+</tr>
+
+<tr>
+<td>Option Spéciale - 3000€</td>
+<td><input type="checkbox" class="produit" data-prix="3000"></td>
+</tr>
+
+</table>
+
+<button onclick="valider()">VALIDER</button>
+
+</div>
+
+<!-- PAGE 2 -->
+
+<div id="page2" class="section" style="display:none;">
+
+<h2>Informations de Livraison</h2>
+
+<div class="resume">
+<p><strong>Total Produits :</strong> <span id="totalProduits">0</span></p>
+<p><strong>Total Prix :</strong> <span id="totalPrix">0</span> €</p>
+</div>
+
+<form id="commandeForm">
+
+<input type="text" name="nom" placeholder="Nom complet" required>
+
+<input type="text" name="adresse" placeholder="Adresse complète" required>
+
+<input type="hidden" id="totalPrixInput" value="0">
+
+<button type="submit">CONFIRMER LA COMMANDE</button>
+
+</form>
+
+</div>
+
+<!-- PAGE 3 -->
+
+<div id="page3" class="section" style="display:none;">
+
+<h2>Paiement</h2>
+
+<p>Veuillez effectuer le paiement en Bitcoin pour finaliser votre commande.</p>
+
+<div id="bitcoinPayment"></div>
+
+</div>
+
+<script src="https://www.blockonomics.co/js/pay_button.js"></script>
+
+<script>
+
+function valider(){
+
+var produits = document.querySelectorAll(".produit");
+
+var totalProduits = 0;
+var totalPrix = 0;
+
+for(var i=0;i<produits.length;i++){
+
+if(produits[i].checked){
+
+totalProduits++;
+totalPrix += parseInt(produits[i].getAttribute("data-prix"));
+
+}
+
+}
+
+if(totalProduits == 0){
+
+alert("Veuillez sélectionner au moins un produit.");
+return;
+
+}
+
+document.getElementById("totalProduits").innerHTML = totalProduits;
+
+document.getElementById("totalPrix").innerHTML = totalPrix;
+
+document.getElementById("totalPrixInput").value = totalPrix;
+
+document.getElementById("page1").style.display="none";
+
+document.getElementById("page2").style.display="block";
+
+}
+
+function afficherPaiement(){
+
+var prix = document.getElementById("totalPrixInput").value;
+
+var paymentDiv = document.getElementById("bitcoinPayment");
+
+paymentDiv.innerHTML = "";
+
+Blockonomics.button({
+
+merchant_id:"zpub6qn645hDDXpUpxL3hkXFpJeiT621Jc8paWgGgJksq7iyjj83WM8YY1jLJDFF7Z9EAig3szqUZ7giPzTbv2mnm4mBdi1juKgq3y3jE6XiUE3",
+
+amount: prix,
+
+currency:"EUR",
+
+order_id:Date.now(),
+
+description:"Commande site"
+
+},"#bitcoinPayment");
+
+}
+
+document.getElementById("commandeForm").addEventListener("submit",function(e){
+
+e.preventDefault();
+
+if(this.nom.value.trim()=="" || this.adresse.value.trim()==""){
+
+alert("Veuillez remplir tous les champs.");
+
+return;
+
+}
+
+document.getElementById("page2").style.display="none";
+
+document.getElementById("page3").style.display="block";
+
+afficherPaiement();
+
+});
+
+</script>
+
+</body>
+</html>
